@@ -66,8 +66,6 @@
 
       <div class="currency-list">
         <div id="price-zar" class="secondary-price">ZAR: Loading...</div>
-        <div id="price-gbp" class="secondary-price">GBP: Loading...</div>
-        <div id="price-jpy" class="secondary-price">JPY: Loading...</div>
       </div>
 
       <div id="price-change" class="price-change">
@@ -76,30 +74,42 @@
     </section>
 
     <section class="market-grid" aria-label="Market statistics">
+
       <article class="metric-card">
-        <p class="card-label">Market Cap</p>
+        <p class="card-label">Circulating Market Cap</p>
         <h3 id="market-cap">Loading...</h3>
-        <small>Based on circulating supply · USD</small>
+        <div id="market-cap-zar" class="metric-conversion">ZAR: Loading...</div>
+        <small>Circulating supply × live price</small>
       </article>
 
       <article class="metric-card">
-        <p class="card-label">Fully Diluted Valuation</p>
-        <h3 id="fdv">Loading...</h3>
-        <div id="fdv-zar" class="metric-conversion">ZAR: Loading...</div>
-        <small>Reported by market data provider</small>
+        <p class="card-label">FDV · Original Supply</p>
+        <h3 id="fdv-original">Loading...</h3>
+        <div id="fdv-original-zar" class="metric-conversion">ZAR: Loading...</div>
+        <small>500 billion original supply × live price</small>
+      </article>
+
+      <article class="metric-card">
+        <p class="card-label">FDV · Post-Burn Supply</p>
+        <h3 id="fdv-post-burn">Loading...</h3>
+        <div id="fdv-post-burn-zar" class="metric-conversion">ZAR: Loading...</div>
+        <small>Remaining supply after burns × live price</small>
       </article>
 
       <article class="metric-card">
         <p class="card-label">24H Trading Volume</p>
         <h3 id="volume">Loading...</h3>
-        <small>USD</small>
+        <div id="volume-zar" class="metric-conversion">ZAR: Loading...</div>
+        <small>QuickSwap pool trading volume</small>
       </article>
 
       <article class="metric-card">
         <p class="card-label">Pool Liquidity</p>
         <h3 id="liquidity">Loading...</h3>
+        <div id="liquidity-zar" class="metric-conversion">ZAR: Loading...</div>
         <small>USD value reported by provider</small>
       </article>
+
     </section>
 
     <section class="chart-panel">
