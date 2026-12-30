@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -17,7 +16,11 @@
 <body>
   <header class="site-header">
     <div class="brand">
-      <div class="brand-icon">🐮</div>
+      <div class="brand-icon">
+        <img
+          src="https://raw.githubusercontent.com/MooBaINU/MooBa-Dashboard/main/file_000000004ee49211a731b4ca1f6dbebb.png"
+          alt="Official MooBa INU logo">
+      </div>
       <div>
         <h1>MooBa INU</h1>
         <p>Building Beyond the Meme</p>
@@ -39,11 +42,22 @@
     </section>
 
     <section class="price-panel">
-      <p class="card-label">MOOBA PRICE (USD)</p>
+      <p class="card-label">MOOBA PRICE · USD STANDARD</p>
+
       <div id="price-usd" class="main-price">Loading...</div>
-      <div id="price-zar" class="secondary-price">
-        Waiting for exchange rate...
+
+      <div class="currency-list">
+        <div id="price-zar" class="secondary-price">
+          ZAR: Loading...
+        </div>
+        <div id="price-gbp" class="secondary-price">
+          GBP: Loading...
+        </div>
+        <div id="price-jpy" class="secondary-price">
+          JPY: Loading...
+        </div>
       </div>
+
       <div id="price-change" class="price-change">
         24-hour change: Loading...
       </div>
@@ -54,12 +68,15 @@
       <article class="metric-card">
         <p class="card-label">Market Cap</p>
         <h3 id="market-cap">Loading...</h3>
-        <small>Based on verified circulating supply</small>
+        <small>Based on circulating supply · USD</small>
       </article>
 
       <article class="metric-card">
         <p class="card-label">Fully Diluted Valuation</p>
         <h3 id="fdv">Loading...</h3>
+        <div id="fdv-zar" class="metric-conversion">
+          ZAR: Loading...
+        </div>
         <small>Reported by market data provider</small>
       </article>
 
