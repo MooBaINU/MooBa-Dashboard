@@ -41,21 +41,24 @@ body {
 }
 
 .brand-icon {
+  display: block;
   width: 48px;
   height: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  max-width: 48px;
+  max-height: 48px;
+  flex: 0 0 48px;
+  object-fit: contain;
+  object-position: center;
   overflow: hidden;
   border-radius: 12px;
   background: var(--surface-light);
   border: 1px solid var(--border);
-  flex: 0 0 48px;
 }
 
-.brand-icon img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
+.brand-copy {
+  min-width: 0;
 }
 
 .brand h1 {
@@ -115,6 +118,11 @@ body {
   background: linear-gradient(135deg, #32164e, #1b102a);
   border: 1px solid #59377b;
   border-radius: 18px;
+}
+
+.price-panel h2 {
+  margin: 0 0 20px;
+  font-size: 22px;
 }
 
 .card-label {
@@ -247,6 +255,7 @@ body {
 
 .detail-row strong {
   text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .status-message {
@@ -265,6 +274,11 @@ body {
   font-size: 13px;
 }
 
+.project-info h3 {
+  margin-top: 22px;
+  font-size: 16px;
+}
+
 .contract-address {
   overflow-wrap: anywhere;
   font-family: monospace;
@@ -279,6 +293,53 @@ body {
 
 .project-info a:hover {
   text-decoration: underline;
+}
+
+.milestone {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.milestone strong {
+  display: block;
+  margin-top: 5px;
+}
+
+.milestone p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.milestone-status {
+  display: inline-block;
+  color: var(--green);
+  font-size: 11px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.milestone-status.planned {
+  color: var(--pink);
+}
+
+.roadmap-note {
+  margin-top: 18px;
+  font-size: 12px !important;
+}
+
+.social-links {
+  padding-left: 20px;
+}
+
+.social-links li {
+  margin: 10px 0;
+  color: var(--muted);
+}
+
+.social-links a {
+  color: var(--pink);
 }
 
 .disclaimer {
@@ -312,13 +373,25 @@ footer {
   }
 
   .brand-icon {
-    width: 42px;
-    height: 42px;
-    flex-basis: 42px;
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    max-width: 48px;
+    max-height: 48px;
+    flex-basis: 48px;
+  }
+
+  .brand {
+    gap: 9px;
   }
 
   .brand h1 {
     font-size: 17px;
+  }
+
+  .brand p {
+    font-size: 11px;
   }
 
   .network {
