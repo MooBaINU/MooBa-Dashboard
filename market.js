@@ -1,3 +1,4 @@
+
 "use strict";
 
 const MARKET_API =
@@ -48,6 +49,20 @@ function formatCurrency(value, currency, maximumFractionDigits = 2) {
   return number.toLocaleString("en-US", {
     style: "currency",
     currency,
+    maximumFractionDigits
+  });
+}
+
+// South African Rand display using R instead of ZAR.
+function formatZAR(value, maximumFractionDigits = 2) {
+  const number = Number(value);
+
+  if (!Number.isFinite(number)) {
+    return "--";
+  }
+
+  return "R" + number.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
     maximumFractionDigits
   });
 }
@@ -149,7 +164,7 @@ function displayPriceConversions(price) {
     elements.priceZAR,
     zar === null
       ? "ZAR: Conversion unavailable"
-      : "ZAR: " + formatTokenPrice(zar, "ZAR")
+      : "ZAR: " + formatZAR(zar, 12)
   );
 
   setText(
@@ -176,7 +191,7 @@ function displayFDVConversions(fdv) {
     elements.fdvZAR,
     zar === null
       ? "ZAR: Conversion unavailable"
-      : "ZAR: " + formatCurrency(zar, "ZAR")
+      : "ZAR: " + formatZAR(zar)
   );
 }
 
