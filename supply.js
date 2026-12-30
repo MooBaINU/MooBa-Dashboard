@@ -2,7 +2,6 @@
 "use strict";
 
 (() => {
-
   const SUPPLY_API =
     "https://mooba-supply-api.moobainu.workers.dev/v1/supply";
 
@@ -10,6 +9,7 @@
     "0x60080c2dd21edb3a8363c17a1c694f55ecf98aa7";
 
   const EXPECTED_CHAIN_ID = 137;
+  const REFRESH_INTERVAL = 60000;
 
   const supplyElements = {
     total: document.getElementById("total-supply"),
@@ -19,20 +19,18 @@
     status: document.getElementById("supply-status")
   };
 
-  const REFRESH_INTERVAL = 60000;
+  let isLoading = false;
+  let lastSuccessfulUpdate = null;
+  let lastSuccessfulBlock = null;
 
   function setText(element, value) {
-    if (element) {
-      element.textContent = value;
-    }
+    if (element) element.textContent = value;
   }
 
   function formatSupply(value) {
     const number = Number(value);
 
-    if (!Number.isFinite(number)) {
-      return "Unavailable";
-    }
+    if (!Number.isFinite(number)) return "Unavailable";
 
     return number.toLocaleString("en-US", {
       maximumFractionDigits: 9
@@ -41,6 +39,27 @@
 
   function displaySupply(element, value) {
     setText(element, formatSupply(value));
+  }
+
+  function formatTimestamp(value) {
+    const date = new Date(value);
+
+    if (!Number.isFinite(date.getTime())) {
+      throw new Error("Invalid API update timestamp.");
+    }
+
+    return date.toLocaleString("en-ZA", {
+      dateStyle: "medium",
+      timeStyle: "medium",
+      timeZone: "Africa/Johannesburg"
+    });
+  }
+
+  function lastVerifiedMessage() {
+    if (!lastSuccessfulUpdate) return "";
+
+    return " Last verified: " + lastSuccessfulUpdate +
+      " · Block " + lastSuccessfulBlock + ".";
   }
 
   async function fetchSupply() {
@@ -75,19 +94,20 @@
     const remaining = Number(result.remainingOutsideDeadWallet);
     const pinklock = Number(result.pinkLock?.actualMoobaBalance);
 
-    const values = [
-      total,
-      burned,
-      circulating,
-      remaining,
-      pinklock
-    ];
+    const values = [total, burned, circulating, remaining, pinklock];
 
     if (
       values.some(value => !Number.isFinite(value) || value < 0) ||
       total <= 0
     ) {
       throw new Error("Supply API returned invalid supply figures.");
+    }
+
+    if (
+      !result.blockNumber ||
+      !Number.isFinite(Number(result.blockNumber))
+    ) {
+      throw new Error("Invalid Polygon block number.");
     }
 
     const tolerance = 0.01;
@@ -100,19 +120,26 @@
       throw new Error("Circulating supply reconciliation failed.");
     }
 
+    const updated = formatTimestamp(result.lastUpdated);
+
     return {
       total,
       burned,
       circulating,
       pinklock,
-      remaining
+      block: result.blockNumber,
+      updated
     };
   }
 
   async function loadSupplyData() {
+    if (isLoading) return;
+
+    isLoading = true;
+
     setText(
       supplyElements.status,
-      "Updating supply data..."
+      "Refreshing supply data..." + lastVerifiedMessage()
     );
 
     try {
@@ -124,10 +151,13 @@
       displaySupply(supplyElements.burned, supply.burned);
       displaySupply(supplyElements.pinklock, supply.pinklock);
 
+      lastSuccessfulUpdate = supply.updated;
+      lastSuccessfulBlock = supply.block;
+
       setText(
         supplyElements.status,
         "Supply data verified · Polygon PoS · Block " +
-        result.blockNumber
+        supply.block + " · Updated " + supply.updated
       );
 
     } catch (error) {
@@ -135,13 +165,15 @@
 
       setText(
         supplyElements.status,
-        "Supply verification unavailable. Please try again later."
+        "API connection or verification error. Displaying last verified figures." +
+        lastVerifiedMessage()
       );
+
+    } finally {
+      isLoading = false;
     }
   }
 
   loadSupplyData();
-
   setInterval(loadSupplyData, REFRESH_INTERVAL);
-
 })();
