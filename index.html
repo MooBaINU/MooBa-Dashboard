@@ -6,20 +6,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#160d25">
 
-  <meta name="google-site-verification" content="aPb8z3GeUNai_Cz8wDMu20HDDLNIDX90qPBLPWn6N2M" />
+  <meta name="google-site-verification" content="aPb8z3GeUNai_Cz8wDMu20HDDLNIDX90qPBLPWn6N2M">
 
-  <title>MooBa INU | Live Dashboard</title>
+  <title>MooBa INU | Polygon Token, Live Price & Project Dashboard</title>
+  <meta name="description" content="Explore MooBa INU, a community-driven Polygon token. View live market data, token supply, project milestones and roadmap.">
+  <meta name="robots" content="index, follow">
 
-  <meta name="description"
-    content="MooBa INU live market and token supply dashboard on Polygon.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MooBa INU | Building Beyond the Meme">
+  <meta property="og:description" content="Explore MooBa INU, its live market dashboard, token supply and roadmap on Polygon.">
+  <meta property="og:url" content="https://moobainu.github.io/MooBa-Dashboard/">
+  <meta property="og:image" content="https://raw.githubusercontent.com/MooBaINU/MooBa-Dashboard/main/file_000000004ee49211a731b4ca1f6dbebb.png">
 
+  <link rel="canonical" href="https://moobainu.github.io/MooBa-Dashboard/">
+  <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/MooBaINU/MooBa-Dashboard/main/file_000000004ee49211a731b4ca1f6dbebb.png">
   <link rel="stylesheet" href="dashboard.css">
 </head>
 
 <body>
   <header class="site-header">
     <div class="brand">
-      <div>
+      <img
+        class="brand-icon"
+        src="https://raw.githubusercontent.com/MooBaINU/MooBa-Dashboard/main/file_000000004ee49211a731b4ca1f6dbebb.png"
+        alt="MooBa INU official logo"
+        width="48"
+        height="48">
+      <div class="brand-copy">
         <h1>MooBa INU</h1>
         <p>Building Beyond the Meme</p>
       </div>
@@ -34,26 +47,27 @@
   <main class="dashboard">
 
     <section class="intro">
-      <p class="eyebrow">MOOBA / USDC · QUICKSWAP</p>
-      <h2>Market Dashboard</h2>
-      <p>Live market information from the Polygon network.</p>
+      <p class="eyebrow">COMMUNITY-DRIVEN POLYGON TOKEN</p>
+      <h2>Welcome to MooBa INU</h2>
+      <p>
+        MooBa INU is a community-driven crypto project built on Polygon,
+        with a long-term vision that goes beyond meme culture.
+        Explore the project, follow its progress and access live market
+        and token supply information.
+      </p>
     </section>
 
-    <section class="price-panel">
-      <p class="card-label">MOOBA PRICE · USD STANDARD</p>
+    <section class="price-panel" aria-labelledby="market-heading">
+      <p class="card-label">MOOBA / USDC · QUICKSWAP</p>
+      <h2 id="market-heading">Live Market Dashboard</h2>
 
+      <p class="card-label">MOOBA PRICE · USD STANDARD</p>
       <div id="price-usd" class="main-price">Loading...</div>
 
       <div class="currency-list">
-        <div id="price-zar" class="secondary-price">
-          ZAR: Loading...
-        </div>
-        <div id="price-gbp" class="secondary-price">
-          GBP: Loading...
-        </div>
-        <div id="price-jpy" class="secondary-price">
-          JPY: Loading...
-        </div>
+        <div id="price-zar" class="secondary-price">ZAR: Loading...</div>
+        <div id="price-gbp" class="secondary-price">GBP: Loading...</div>
+        <div id="price-jpy" class="secondary-price">JPY: Loading...</div>
       </div>
 
       <div id="price-change" class="price-change">
@@ -61,8 +75,7 @@
       </div>
     </section>
 
-    <section class="market-grid">
-
+    <section class="market-grid" aria-label="Market statistics">
       <article class="metric-card">
         <p class="card-label">Market Cap</p>
         <h3 id="market-cap">Loading...</h3>
@@ -72,9 +85,7 @@
       <article class="metric-card">
         <p class="card-label">Fully Diluted Valuation</p>
         <h3 id="fdv">Loading...</h3>
-        <div id="fdv-zar" class="metric-conversion">
-          ZAR: Loading...
-        </div>
+        <div id="fdv-zar" class="metric-conversion">ZAR: Loading...</div>
         <small>Reported by market data provider</small>
       </article>
 
@@ -89,7 +100,6 @@
         <h3 id="liquidity">Loading...</h3>
         <small>USD value reported by provider</small>
       </article>
-
     </section>
 
     <section class="chart-panel">
@@ -136,7 +146,9 @@
 
     <section class="supply-section">
       <h2>Token Supply</h2>
-      <p>On-chain supply information is provided separately from market data.</p>
+      <p>
+        On-chain supply information is provided separately from market data.
+      </p>
 
       <div class="market-grid">
         <article class="metric-card">
@@ -166,23 +178,122 @@
     </section>
 
     <section class="project-info">
-      <h2>Official Contract</h2>
+      <h2>About MooBa INU</h2>
+      <p>
+        Launched on 28 June 2025, MooBa INU is a Polygon-based token project
+        focused on building a community and developing future utility beyond
+        its meme-token origins. The project shares its market and supply
+        information through this public dashboard.
+      </p>
 
+      <h3>Network and Token Details</h3>
+      <div class="detail-row">
+        <span>Blockchain</span>
+        <strong>Polygon PoS</strong>
+      </div>
+      <div class="detail-row">
+        <span>Token</span>
+        <strong>MooBa INU</strong>
+      </div>
+      <div class="detail-row">
+        <span>Trading venue</span>
+        <strong>QuickSwap</strong>
+      </div>
+      <div class="detail-row">
+        <span>Trading pair</span>
+        <strong>MOOBA / USDC</strong>
+      </div>
+
+      <h3>Official Smart Contract</h3>
       <p class="contract-address">
         0x60080C2DD21eDb3A8363C17a1C694F55eCf98Aa7
       </p>
-
       <a
         href="https://polygonscan.com/token/0x60080C2DD21eDb3A8363C17a1C694F55eCf98Aa7"
         target="_blank"
         rel="noopener noreferrer">
-        View on PolygonScan
+        View verified token contract on PolygonScan
       </a>
+    </section>
 
+    <section class="project-info">
+      <h2>Project Progress</h2>
+      <p>Selected completed milestones and current project activities.</p>
+
+      <div class="milestone">
+        <span class="milestone-status">Completed</span>
+        <strong>Public dashboard</strong>
+        <p>Live project dashboard established for market and supply information.</p>
+      </div>
+
+      <div class="milestone">
+        <span class="milestone-status">Completed</span>
+        <strong>GitHub documentation</strong>
+        <p>Project documentation repository established.</p>
+      </div>
+
+      <div class="milestone">
+        <span class="milestone-status">Submitted · Pending review</span>
+        <strong>Coinranking submission</strong>
+        <p>Project information submitted for review. Listing is not yet confirmed.</p>
+      </div>
+    </section>
+
+    <section class="project-info">
+      <h2>Development Roadmap</h2>
+      <p>
+        The following are planned development objectives, not claims that
+        these integrations are currently live.
+      </p>
+
+      <div class="milestone">
+        <span class="milestone-status planned">Planned</span>
+        <strong>Contributor programme</strong>
+        <p>Continue building community participation and project contributions.</p>
+      </div>
+
+      <div class="milestone">
+        <span class="milestone-status planned">Planned · 2027</span>
+        <strong>BNB Chain bridge research and development</strong>
+        <p>Explore a cross-chain expansion to BNB Chain.</p>
+      </div>
+
+      <div class="milestone">
+        <span class="milestone-status planned">Planned · Q3 2028</span>
+        <strong>Ethereum bridge research and development</strong>
+        <p>Explore a future cross-chain expansion to Ethereum.</p>
+      </div>
+
+      <p class="roadmap-note">
+        Roadmap targets may change as development, resources and security
+        assessments progress. No bridge is represented as live here.
+      </p>
+    </section>
+
+    <section class="project-info">
+      <h2>Official MooBa INU Community</h2>
+      <p>Follow MooBa INU through its official channels.</p>
+
+      <ul class="social-links">
+        <li>
+          <a href="https://t.me/MooBaToken" target="_blank" rel="noopener noreferrer">
+            Telegram · @MooBaToken
+          </a>
+        </li>
+        <li>
+          <a href="https://x.com/0xMooBaINU" target="_blank" rel="noopener noreferrer">
+            X · @0xMooBaINU
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="project-info">
       <p class="disclaimer">
         Market information is supplied by third-party data providers.
-        Prices, liquidity and trading activity may change. This dashboard
-        is informational and does not constitute financial advice.
+        Prices, liquidity and trading activity may change. Roadmap items
+        are subject to change. This dashboard is informational and does
+        not constitute financial advice.
       </p>
     </section>
 
