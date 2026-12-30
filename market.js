@@ -28,9 +28,6 @@ const elements = {
   priceZAR: document.getElementById("price-zar"),
   change: document.getElementById("price-change"),
 
-  marketCap: document.getElementById("market-cap"),
-  marketCapZAR: document.getElementById("market-cap-zar"),
-
   fdvOriginal: document.getElementById("fdv-original"),
   fdvOriginalZAR: document.getElementById("fdv-original-zar"),
 
@@ -38,10 +35,7 @@ const elements = {
   fdvPostBurnZAR: document.getElementById("fdv-post-burn-zar"),
 
   volume: document.getElementById("volume"),
-  volumeZAR: document.getElementById("volume-zar"),
-
   liquidity: document.getElementById("liquidity"),
-  liquidityZAR: document.getElementById("liquidity-zar"),
 
   txM5: document.getElementById("tx-m5"),
   txH1: document.getElementById("tx-h1"),
@@ -69,20 +63,21 @@ function formatUSD(value) {
   return number.toLocaleString("en-US", {
     style: "currency",
     currency: "USD",
+    minimumFractionDigits: 2,
     maximumFractionDigits: 2
   });
 }
 
-function formatZAR(value, maximumFractionDigits = 2) {
+function formatZAR(value) {
   const number = Number(value);
 
-  if (!Number.isFinite(number) || zarRate === null) {
+  if (!Number.isFinite(number)) {
     return "--";
   }
 
   return "R" + number.toLocaleString("en-ZA", {
     minimumFractionDigits: 2,
-    maximumFractionDigits
+    maximumFractionDigits: 2
   });
 }
 
@@ -121,6 +116,7 @@ function displayUSDAndZAR(usdElement, zarElement, value) {
   const zar = convertUSDToZAR(number);
 
   setText(usdElement, formatUSD(number));
+
   setText(
     zarElement,
     zar === null ? "ZAR: --" : "ZAR: " + formatZAR(zar)
@@ -194,10 +190,7 @@ async function loadSupplyData() {
   const total = Number(result.totalSupply);
   const burned = Number(result.burnedSupply);
   const circulating = Number(result.circulatingSupply);
-
-  const remaining = Number(
-    result.remainingOutsideDeadWallet
-  );
+  const remaining = Number(result.remainingOutsideDeadWallet);
 
   if (
     !Number.isFinite(total) ||
@@ -280,12 +273,13 @@ async function loadMarketData() {
       throw new Error("Invalid pool liquidity returned.");
     }
 
-    // Live MOOBA price
+    // MOOBA price in USD
     setText(
       elements.priceUSD,
       formatTokenPrice(price, "USD")
     );
 
+    // MOOBA price in ZAR
     const priceZAR = convertUSDToZAR(price);
 
     setText(
@@ -306,16 +300,7 @@ async function loadMarketData() {
       )
     );
 
-    // Circulating market capitalisation
-    const circulatingMarketCap = supply.circulating * price;
-
-    displayUSDAndZAR(
-      elements.marketCap,
-      elements.marketCapZAR,
-      circulatingMarketCap
-    );
-
-    // FDV based on original 500 billion supply
+    // FDV based on original supply
     const originalFDV = supply.total * price;
 
     displayUSDAndZAR(
@@ -333,20 +318,13 @@ async function loadMarketData() {
       postBurnFDV
     );
 
-    // Trading volume and pool liquidity
-    displayUSDAndZAR(
-      elements.volume,
-      elements.volumeZAR,
-      volume
-    );
+    // Trading volume in USD only
+    setText(elements.volume, formatUSD(volume));
 
-    displayUSDAndZAR(
-      elements.liquidity,
-      elements.liquidityZAR,
-      liquidity
-    );
+    // Pool liquidity in USD only
+    setText(elements.liquidity, formatUSD(liquidity));
 
-    // Transactions
+    // Transaction activity
     setText(
       elements.txM5,
       formatTransactions(pool.transactions?.m5)
@@ -362,6 +340,7 @@ async function loadMarketData() {
       formatTransactions(pool.transactions?.h24)
     );
 
+    // Last update
     setText(
       elements.updated,
       new Date().toLocaleString()
