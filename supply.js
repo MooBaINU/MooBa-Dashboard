@@ -4,34 +4,48 @@
 const SUPPLY_API =
   "https://mooba-supply-api.moobainu.workers.dev/v1/supply";
 
+const EXPECTED_MOOBA =
+  "0x60080c2dd21edb3a8363c17a1c694f55ecf98aa7";
+
+const EXPECTED_CHAIN_ID = 137;
+
 const supplyElements = {
   total: document.getElementById("total-supply"),
   circulating: document.getElementById("circulating-supply"),
   burned: document.getElementById("burned-supply"),
   pinklock: document.getElementById("pinklock-supply"),
-  status: document.getElementById("supply-status"),
-  marketCap: document.getElementById("market-cap")
+  status: document.getElementById("supply-status")
 };
+
+const REFRESH_INTERVAL = 60000;
+
+function setText(element, value) {
+  if (element) {
+    element.textContent = value;
+  }
+}
 
 function formatSupply(value) {
   const number = Number(value);
 
-  if (!Number.isFinite(number)) return "Unavailable";
+  if (!Number.isFinite(number)) {
+    return "Unavailable";
+  }
 
   return number.toLocaleString("en-US", {
-    maximumFractionDigits: 2
+    maximumFractionDigits: 9
   }) + " MOOBA";
 }
 
 function displaySupply(element, value) {
-  if (element) {
-    element.textContent = formatSupply(value);
-  }
+  setText(element, formatSupply(value));
 }
 
 async function fetchSupply() {
   const response = await fetch(SUPPLY_API, {
-    headers: { Accept: "application/json" },
+    headers: {
+      Accept: "application/json"
+    },
     cache: "no-store"
   });
 
@@ -42,75 +56,88 @@ async function fetchSupply() {
   return response.json();
 }
 
-async function loadSupplyData() {
-  if (supplyElements.status) {
-    supplyElements.status.textContent = "Updating supply data...";
+function verifySupplyData(result) {
+  if (
+    result.project !== "MooBa INU" ||
+    result.symbol !== "MOOBA" ||
+    result.network !== "Polygon PoS" ||
+    Number(result.chainId) !== EXPECTED_CHAIN_ID ||
+    String(result.contractAddress).toLowerCase() !== EXPECTED_MOOBA
+  ) {
+    throw new Error("Supply API identity verification failed.");
   }
+
+  const total = Number(result.totalSupply);
+  const burned = Number(result.burnedSupply);
+  const circulating = Number(result.circulatingSupply);
+  const remaining = Number(result.remainingOutsideDeadWallet);
+  const pinklock = Number(result.pinkLock?.actualMoobaBalance);
+
+  const values = [
+    total,
+    burned,
+    circulating,
+    remaining,
+    pinklock
+  ];
+
+  if (
+    values.some(value => !Number.isFinite(value) || value < 0) ||
+    total <= 0
+  ) {
+    throw new Error("Supply API returned invalid supply figures.");
+  }
+
+  const tolerance = 0.01;
+
+  if (Math.abs(total - burned - remaining) > tolerance) {
+    throw new Error("Total supply and burned supply do not reconcile.");
+  }
+
+  if (Math.abs(remaining - pinklock - circulating) > tolerance) {
+    throw new Error("Circulating supply reconciliation failed.");
+  }
+
+  return {
+    total,
+    burned,
+    circulating,
+    pinklock,
+    remaining
+  };
+}
+
+async function loadSupplyData() {
+  setText(
+    supplyElements.status,
+    "Updating supply data..."
+  );
 
   try {
     const result = await fetchSupply();
+    const supply = verifySupplyData(result);
 
-    const total = Number(result.totalSupply);
-    const circulating = Number(result.circulatingSupply);
-    const burned = Number(result.burnedSupply);
-    const pinklock = Number(
-      result.pinkLock?.actualMoobaBalance
+    displaySupply(supplyElements.total, supply.total);
+    displaySupply(supplyElements.circulating, supply.circulating);
+    displaySupply(supplyElements.burned, supply.burned);
+    displaySupply(supplyElements.pinklock, supply.pinklock);
+
+    setText(
+      supplyElements.status,
+      "Supply data verified · Polygon PoS · Block " +
+      result.blockNumber
     );
-
-    if (
-      !Number.isFinite(total) ||
-      !Number.isFinite(circulating) ||
-      !Number.isFinite(burned) ||
-      !Number.isFinite(pinklock)
-    ) {
-      throw new Error("Supply response contains missing or invalid values.");
-    }
-
-    displaySupply(supplyElements.total, total);
-    displaySupply(supplyElements.circulating, circulating);
-    displaySupply(supplyElements.burned, burned);
-    displaySupply(supplyElements.pinklock, pinklock);
-
-    // Calculate market cap only when a valid live price is available.
-    const priceResponse = await fetch(
-      "https://api.geckoterminal.com/api/v2/networks/polygon_pos/pools/0x62c6a7a84339c44dd63919fe324dd1d53d4f7e69",
-      { headers: { Accept: "application/json" } }
-    );
-
-    if (priceResponse.ok) {
-      const priceData = await priceResponse.json();
-      const price = Number(
-        priceData?.data?.attributes?.base_token_price_usd
-      );
-
-      if (Number.isFinite(price) && price > 0) {
-        const marketCap = circulating * price;
-
-        if (supplyElements.marketCap) {
-          supplyElements.marketCap.textContent =
-            marketCap.toLocaleString("en-US", {
-              style: "currency",
-              currency: "USD",
-              maximumFractionDigits: 2
-            });
-        }
-      }
-    }
-
-    if (supplyElements.status) {
-      supplyElements.status.textContent =
-        "Supply data connected successfully.";
-    }
 
   } catch (error) {
     console.error("MOOBA supply error:", error);
 
-    if (supplyElements.status) {
-      supplyElements.status.textContent =
-        "Supply data unavailable. Please try again later.";
-    }
+    setText(
+      supplyElements.status,
+      "Supply verification unavailable. Please try again later."
+    );
   }
 }
 
 loadSupplyData();
-setInterval(loadSupplyData, 60000);
+
+setInterval(loadSupplyData, REFRESH_INTERVAL);
