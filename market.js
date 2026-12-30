@@ -4,34 +4,54 @@
 const MARKET_API =
   "https://api.geckoterminal.com/api/v2/networks/polygon_pos/pools/0x62c6a7a84339c44dd63919fe324dd1d53d4f7e69";
 
+const SUPPLY_API =
+  "https://mooba-supply-api.moobainu.workers.dev/v1/supply";
+
 const EXCHANGE_API =
   "https://open.er-api.com/v6/latest/USD";
 
 const REFRESH_INTERVAL = 60000;
 
+const EXPECTED_POOL =
+  "0x62c6a7a84339c44dd63919fe324dd1d53d4f7e69";
+
+const EXPECTED_MOOBA =
+  "0x60080c2dd21edb3a8363c17a1c694f55ecf98aa7";
+
+const EXPECTED_USDC =
+  "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359";
+
+const EXPECTED_CHAIN_ID = 137;
+
 const elements = {
   priceUSD: document.getElementById("price-usd"),
   priceZAR: document.getElementById("price-zar"),
-  priceGBP: document.getElementById("price-gbp"),
-  priceJPY: document.getElementById("price-jpy"),
   change: document.getElementById("price-change"),
+
   marketCap: document.getElementById("market-cap"),
-  fdv: document.getElementById("fdv"),
-  fdvZAR: document.getElementById("fdv-zar"),
+  marketCapZAR: document.getElementById("market-cap-zar"),
+
+  fdvOriginal: document.getElementById("fdv-original"),
+  fdvOriginalZAR: document.getElementById("fdv-original-zar"),
+
+  fdvPostBurn: document.getElementById("fdv-post-burn"),
+  fdvPostBurnZAR: document.getElementById("fdv-post-burn-zar"),
+
   volume: document.getElementById("volume"),
+  volumeZAR: document.getElementById("volume-zar"),
+
   liquidity: document.getElementById("liquidity"),
+  liquidityZAR: document.getElementById("liquidity-zar"),
+
   txM5: document.getElementById("tx-m5"),
   txH1: document.getElementById("tx-h1"),
   txH24: document.getElementById("tx-h24"),
+
   updated: document.getElementById("market-updated"),
   status: document.getElementById("market-status")
 };
 
-let exchangeRates = {
-  ZAR: null,
-  GBP: null,
-  JPY: null
-};
+let zarRate = null;
 
 function setText(element, value) {
   if (element) {
@@ -39,7 +59,7 @@ function setText(element, value) {
   }
 }
 
-function formatCurrency(value, currency, maximumFractionDigits = 2) {
+function formatUSD(value) {
   const number = Number(value);
 
   if (!Number.isFinite(number)) {
@@ -48,20 +68,19 @@ function formatCurrency(value, currency, maximumFractionDigits = 2) {
 
   return number.toLocaleString("en-US", {
     style: "currency",
-    currency,
-    maximumFractionDigits
+    currency: "USD",
+    maximumFractionDigits: 2
   });
 }
 
-// South African Rand display using R instead of ZAR.
 function formatZAR(value, maximumFractionDigits = 2) {
   const number = Number(value);
 
-  if (!Number.isFinite(number)) {
+  if (!Number.isFinite(number) || zarRate === null) {
     return "--";
   }
 
-  return "R" + number.toLocaleString("en-US", {
+  return "R" + number.toLocaleString("en-ZA", {
     minimumFractionDigits: 2,
     maximumFractionDigits
   });
@@ -82,14 +101,45 @@ function formatTokenPrice(value, currency) {
   });
 }
 
-function formatTokens(value) {
+function convertUSDToZAR(value) {
+  if (zarRate === null || !Number.isFinite(Number(value))) {
+    return null;
+  }
+
+  return Number(value) * zarRate;
+}
+
+function displayUSDAndZAR(usdElement, zarElement, value) {
   const number = Number(value);
 
   if (!Number.isFinite(number)) {
+    setText(usdElement, "--");
+    setText(zarElement, "ZAR: --");
+    return;
+  }
+
+  const zar = convertUSDToZAR(number);
+
+  setText(usdElement, formatUSD(number));
+  setText(
+    zarElement,
+    zar === null ? "ZAR: --" : "ZAR: " + formatZAR(zar)
+  );
+}
+
+function formatTransactions(period) {
+  if (!period) {
     return "--";
   }
 
-  return number.toLocaleString("en-US");
+  const buys = Number(period.buys);
+  const sells = Number(period.sells);
+
+  if (!Number.isFinite(buys) || !Number.isFinite(sells)) {
+    return "--";
+  }
+
+  return (buys + sells).toLocaleString("en-US");
 }
 
 async function fetchJSON(url) {
@@ -107,108 +157,114 @@ async function fetchJSON(url) {
   return response.json();
 }
 
-async function loadExchangeRates() {
+async function loadExchangeRate() {
   try {
     const result = await fetchJSON(EXCHANGE_API);
 
-    if (result.result !== "success" || !result.rates) {
-      throw new Error("Exchange-rate response is invalid.");
+    const rate = Number(result?.rates?.ZAR);
+
+    if (
+      result.result !== "success" ||
+      !Number.isFinite(rate) ||
+      rate <= 0
+    ) {
+      throw new Error("Invalid USD/ZAR exchange rate.");
     }
 
-    const zar = Number(result.rates.ZAR);
-    const gbp = Number(result.rates.GBP);
-    const jpy = Number(result.rates.JPY);
-
-    if (zar > 0 && Number.isFinite(zar)) {
-      exchangeRates.ZAR = zar;
-    }
-
-    if (gbp > 0 && Number.isFinite(gbp)) {
-      exchangeRates.GBP = gbp;
-    }
-
-    if (jpy > 0 && Number.isFinite(jpy)) {
-      exchangeRates.JPY = jpy;
-    }
+    zarRate = rate;
 
   } catch (error) {
-    console.warn("Exchange rates unavailable:", error);
+    console.warn("USD/ZAR exchange rate unavailable:", error);
   }
 }
 
-function convertUSD(value, currency) {
-  const rate = exchangeRates[currency];
+async function loadSupplyData() {
+  const result = await fetchJSON(SUPPLY_API);
 
-  if (rate === null || !Number.isFinite(rate)) {
-    return null;
+  if (
+    result.project !== "MooBa INU" ||
+    result.symbol !== "MOOBA" ||
+    result.network !== "Polygon PoS" ||
+    Number(result.chainId) !== EXPECTED_CHAIN_ID ||
+    String(result.contractAddress).toLowerCase() !== EXPECTED_MOOBA
+  ) {
+    throw new Error("Supply API token identity verification failed.");
   }
 
-  return Number(value) * rate;
+  const total = Number(result.totalSupply);
+  const burned = Number(result.burnedSupply);
+  const circulating = Number(result.circulatingSupply);
+
+  const remaining = Number(
+    result.remainingOutsideDeadWallet
+  );
+
+  if (
+    !Number.isFinite(total) ||
+    !Number.isFinite(burned) ||
+    !Number.isFinite(circulating) ||
+    !Number.isFinite(remaining) ||
+    total <= 0 ||
+    burned < 0 ||
+    circulating < 0 ||
+    remaining < 0
+  ) {
+    throw new Error("Supply API returned invalid supply figures.");
+  }
+
+  const tolerance = 0.01;
+
+  if (Math.abs(total - burned - remaining) > tolerance) {
+    throw new Error("Supply accounting reconciliation failed.");
+  }
+
+  return {
+    total,
+    burned,
+    circulating,
+    remaining
+  };
 }
 
-function getTransactions(period) {
-  const data = period || {};
+function verifyPoolIdentity(result) {
+  const poolId = String(result?.data?.id || "").toLowerCase();
 
-  return (
-    Number(data.buys || 0) +
-    Number(data.sells || 0)
-  );
-}
+  const baseToken = String(
+    result?.data?.relationships?.base_token?.data?.id || ""
+  ).toLowerCase();
 
-function displayPriceConversions(price) {
-  const zar = convertUSD(price, "ZAR");
-  const gbp = convertUSD(price, "GBP");
-  const jpy = convertUSD(price, "JPY");
+  const quoteToken = String(
+    result?.data?.relationships?.quote_token?.data?.id || ""
+  ).toLowerCase();
 
-  setText(
-    elements.priceZAR,
-    zar === null
-      ? "ZAR: Conversion unavailable"
-      : "ZAR: " + formatZAR(zar, 12)
-  );
+  if (poolId !== "polygon_pos_" + EXPECTED_POOL) {
+    throw new Error("Unexpected GeckoTerminal pool.");
+  }
 
-  setText(
-    elements.priceGBP,
-    gbp === null
-      ? "GBP: Conversion unavailable"
-      : "GBP: " + formatTokenPrice(gbp, "GBP")
-  );
+  if (baseToken !== "polygon_pos_" + EXPECTED_MOOBA) {
+    throw new Error("Pool base token is not the official MOOBA contract.");
+  }
 
-  setText(
-    elements.priceJPY,
-    jpy === null
-      ? "JPY: Conversion unavailable"
-      : "JPY: " + formatTokenPrice(jpy, "JPY")
-  );
-}
-
-function displayFDVConversions(fdv) {
-  const zar = convertUSD(fdv, "ZAR");
-
-  setText(elements.fdv, formatCurrency(fdv, "USD"));
-
-  setText(
-    elements.fdvZAR,
-    zar === null
-      ? "ZAR: Conversion unavailable"
-      : "ZAR: " + formatZAR(zar)
-  );
+  if (quoteToken !== "polygon_pos_" + EXPECTED_USDC) {
+    throw new Error("Pool quote token is not the expected USDC contract.");
+  }
 }
 
 async function loadMarketData() {
   setText(elements.status, "Updating market data...");
 
   try {
-    const result = await fetchJSON(MARKET_API);
-    const pool = result?.data?.attributes;
+    const [marketResult, supply] = await Promise.all([
+      fetchJSON(MARKET_API),
+      loadSupplyData()
+    ]);
 
-    if (!pool) {
-      throw new Error("Market data is missing.");
-    }
+    verifyPoolIdentity(marketResult);
+
+    const pool = marketResult.data.attributes;
 
     const price = Number(pool.base_token_price_usd);
-    const change = Number(pool.price_change_percentage?.h24 || 0);
-    const fdv = Number(pool.fdv_usd);
+    const change = Number(pool.price_change_percentage?.h24);
     const volume = Number(pool.volume_usd?.h24);
     const liquidity = Number(pool.reserve_in_usd);
 
@@ -216,46 +272,94 @@ async function loadMarketData() {
       throw new Error("Invalid MOOBA price returned.");
     }
 
+    if (!Number.isFinite(volume) || volume < 0) {
+      throw new Error("Invalid trading volume returned.");
+    }
+
+    if (!Number.isFinite(liquidity) || liquidity < 0) {
+      throw new Error("Invalid pool liquidity returned.");
+    }
+
+    // Live MOOBA price
     setText(
       elements.priceUSD,
       formatTokenPrice(price, "USD")
     );
 
-    displayPriceConversions(price);
+    const priceZAR = convertUSDToZAR(price);
 
+    setText(
+      elements.priceZAR,
+      priceZAR === null
+        ? "ZAR: Conversion unavailable"
+        : "ZAR: " + formatTokenPrice(priceZAR, "ZAR")
+    );
+
+    // 24-hour price movement
     setText(
       elements.change,
       "24-hour change: " +
-      (change > 0 ? "+" : "") +
-      change.toFixed(2) + "%"
+      (
+        Number.isFinite(change)
+          ? (change > 0 ? "+" : "") + change.toFixed(2) + "%"
+          : "--"
+      )
     );
 
-    if (Number.isFinite(fdv)) {
-      displayFDVConversions(fdv);
-    } else {
-      setText(elements.fdv, "Unavailable");
-      setText(elements.fdvZAR, "ZAR: Unavailable");
-    }
+    // Circulating market capitalisation
+    const circulatingMarketCap = supply.circulating * price;
 
-    setText(elements.volume, formatCurrency(volume, "USD"));
-    setText(elements.liquidity, formatCurrency(liquidity, "USD"));
+    displayUSDAndZAR(
+      elements.marketCap,
+      elements.marketCapZAR,
+      circulatingMarketCap
+    );
 
-    // Market cap requires verified circulating supply.
-    setText(elements.marketCap, "Awaiting verified supply");
+    // FDV based on original 500 billion supply
+    const originalFDV = supply.total * price;
 
+    displayUSDAndZAR(
+      elements.fdvOriginal,
+      elements.fdvOriginalZAR,
+      originalFDV
+    );
+
+    // FDV based on remaining supply after burns
+    const postBurnFDV = supply.remaining * price;
+
+    displayUSDAndZAR(
+      elements.fdvPostBurn,
+      elements.fdvPostBurnZAR,
+      postBurnFDV
+    );
+
+    // Trading volume and pool liquidity
+    displayUSDAndZAR(
+      elements.volume,
+      elements.volumeZAR,
+      volume
+    );
+
+    displayUSDAndZAR(
+      elements.liquidity,
+      elements.liquidityZAR,
+      liquidity
+    );
+
+    // Transactions
     setText(
       elements.txM5,
-      formatTokens(getTransactions(pool.transactions?.m5))
+      formatTransactions(pool.transactions?.m5)
     );
 
     setText(
       elements.txH1,
-      formatTokens(getTransactions(pool.transactions?.h1))
+      formatTransactions(pool.transactions?.h1)
     );
 
     setText(
       elements.txH24,
-      formatTokens(getTransactions(pool.transactions?.h24))
+      formatTransactions(pool.transactions?.h24)
     );
 
     setText(
@@ -263,7 +367,7 @@ async function loadMarketData() {
       new Date().toLocaleString()
     );
 
-    if (Number.isFinite(liquidity) && liquidity < 500) {
+    if (liquidity < 500) {
       setText(
         elements.status,
         "Warning: Very low reported pool liquidity. Trading may cause significant price impact."
@@ -271,7 +375,7 @@ async function loadMarketData() {
     } else {
       setText(
         elements.status,
-        "Market data connected · " + (pool.name || "QuickSwap")
+        "Market data connected · QuickSwap MOOBA / USDC"
       );
     }
 
@@ -280,13 +384,13 @@ async function loadMarketData() {
 
     setText(
       elements.status,
-      "Market data unavailable. Please try again shortly."
+      "Market data or supply verification unavailable. Please try again shortly."
     );
   }
 }
 
 async function updateMarket() {
-  await loadExchangeRates();
+  await loadExchangeRate();
   await loadMarketData();
 }
 
