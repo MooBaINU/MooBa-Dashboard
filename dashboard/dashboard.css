@@ -1,0 +1,313 @@
+
+:root {
+  --background: #10091b;
+  --surface: #1c112b;
+  --surface-light: #28183b;
+  --purple: #9b55e8;
+  --pink: #e879c5;
+  --text: #ffffff;
+  --muted: #aa9bb9;
+  --border: #39254d;
+  --green: #48d597;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 6%;
+  background: #170d24;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: var(--surface-light);
+  font-size: 27px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 21px;
+}
+
+.brand p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.network {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.dashboard {
+  width: min(1100px, 92%);
+  margin: 35px auto;
+}
+
+.intro {
+  margin-bottom: 25px;
+}
+
+.eyebrow {
+  color: var(--pink);
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.intro h2 {
+  margin: 8px 0;
+  font-size: clamp(27px, 5vw, 38px);
+}
+
+.intro p {
+  color: var(--muted);
+}
+
+.price-panel {
+  padding: 28px;
+  margin-bottom: 20px;
+  background: linear-gradient(135deg, #32164e, #1b102a);
+  border: 1px solid #59377b;
+  border-radius: 18px;
+}
+
+.card-label {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.main-price {
+  font-size: clamp(30px, 7vw, 46px);
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.secondary-price {
+  margin-top: 5px;
+  color: var(--pink);
+  font-size: 15px;
+}
+
+.price-change {
+  margin-top: 15px;
+  color: var(--green);
+  font-size: 13px;
+}
+
+.market-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.metric-card {
+  min-width: 0;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+.metric-card h3 {
+  margin: 8px 0;
+  font-size: clamp(17px, 4vw, 23px);
+  overflow-wrap: anywhere;
+}
+
+.metric-card small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.chart-panel,
+.market-details,
+.supply-section,
+.project-info {
+  padding: 23px;
+  margin-top: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.section-heading h2,
+.market-details h2,
+.supply-section h2,
+.project-info h2 {
+  margin-top: 0;
+}
+
+.section-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+#chart-status {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.chart-placeholder {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  margin-top: 18px;
+  padding: 20px;
+  background: var(--background);
+  border-radius: 10px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.detail-row span {
+  color: var(--muted);
+}
+
+.detail-row strong {
+  text-align: right;
+}
+
+.status-message {
+  margin-top: 17px;
+  padding: 12px;
+  background: var(--surface-light);
+  border-radius: 9px;
+  color: var(--pink);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.supply-section > p,
+.project-info > p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.contract-address {
+  overflow-wrap: anywhere;
+  font-family: monospace;
+}
+
+.project-info a {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--pink);
+  text-decoration: none;
+}
+
+.project-info a:hover {
+  text-decoration: underline;
+}
+
+.disclaimer {
+  margin-top: 25px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+  font-size: 11px !important;
+}
+
+footer {
+  padding: 25px 15px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  text-align: center;
+  font-size: 12px;
+}
+
+@media (min-width: 750px) {
+  .market-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .price-panel {
+    padding: 38px;
+  }
+}
+
+@media (max-width: 420px) {
+  .site-header {
+    padding: 15px 4%;
+  }
+
+  .brand h1 {
+    font-size: 17px;
+  }
+
+  .network {
+    font-size: 10px;
+  }
+
+  .dashboard {
+    width: 94%;
+    margin: 24px auto;
+  }
+
+  .metric-card {
+    padding: 15px;
+  }
+
+  .chart-panel,
+  .market-details,
+  .supply-section,
+  .project-info {
+    padding: 17px;
+  }
+}
