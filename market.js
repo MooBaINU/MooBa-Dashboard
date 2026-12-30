@@ -1,10 +1,9 @@
-
 "use strict";
 
 const MARKET_API =
   "https://api.geckoterminal.com/api/v2/networks/polygon_pos/pools/0x62c6a7a84339c44dd63919fe324dd1d53d4f7e69";
 
-const USDZAR_API =
+const EXCHANGE_API =
   "https://open.er-api.com/v6/latest/USD";
 
 const REFRESH_INTERVAL = 60000;
@@ -12,9 +11,12 @@ const REFRESH_INTERVAL = 60000;
 const elements = {
   priceUSD: document.getElementById("price-usd"),
   priceZAR: document.getElementById("price-zar"),
+  priceGBP: document.getElementById("price-gbp"),
+  priceJPY: document.getElementById("price-jpy"),
   change: document.getElementById("price-change"),
   marketCap: document.getElementById("market-cap"),
   fdv: document.getElementById("fdv"),
+  fdvZAR: document.getElementById("fdv-zar"),
   volume: document.getElementById("volume"),
   liquidity: document.getElementById("liquidity"),
   txM5: document.getElementById("tx-m5"),
@@ -24,43 +26,62 @@ const elements = {
   status: document.getElementById("market-status")
 };
 
-let usdToZar = null;
+let exchangeRates = {
+  ZAR: null,
+  GBP: null,
+  JPY: null
+};
 
-function formatUSD(value) {
+function setText(element, value) {
+  if (element) {
+    element.textContent = value;
+  }
+}
+
+function formatCurrency(value, currency, maximumFractionDigits = 2) {
   const number = Number(value);
 
-  if (!Number.isFinite(number)) return "--";
+  if (!Number.isFinite(number)) {
+    return "--";
+  }
 
   return number.toLocaleString("en-US", {
     style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 4
+    currency,
+    maximumFractionDigits
   });
 }
 
-function formatPrice(value) {
+function formatTokenPrice(value, currency) {
   const number = Number(value);
 
-  if (!Number.isFinite(number)) return "--";
+  if (!Number.isFinite(number) || number <= 0) {
+    return "--";
+  }
 
-  return "$" + number.toFixed(12).replace(/0+$/, "").replace(/\.$/, "");
+  return number.toLocaleString("en-US", {
+    style: "currency",
+    currency,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 12
+  });
 }
 
 function formatTokens(value) {
   const number = Number(value);
 
-  if (!Number.isFinite(number)) return "--";
+  if (!Number.isFinite(number)) {
+    return "--";
+  }
 
   return number.toLocaleString("en-US");
 }
 
-function setText(element, value) {
-  if (element) element.textContent = value;
-}
-
 async function fetchJSON(url) {
   const response = await fetch(url, {
-    headers: { Accept: "application/json" },
+    headers: {
+      Accept: "application/json"
+    },
     cache: "no-store"
   });
 
@@ -71,17 +92,43 @@ async function fetchJSON(url) {
   return response.json();
 }
 
-async function loadExchangeRate() {
+async function loadExchangeRates() {
   try {
-    const result = await fetchJSON(USDZAR_API);
-    const rate = Number(result.rates?.ZAR);
+    const result = await fetchJSON(EXCHANGE_API);
 
-    if (Number.isFinite(rate) && rate > 0) {
-      usdToZar = rate;
+    if (result.result !== "success" || !result.rates) {
+      throw new Error("Exchange-rate response is invalid.");
     }
+
+    const zar = Number(result.rates.ZAR);
+    const gbp = Number(result.rates.GBP);
+    const jpy = Number(result.rates.JPY);
+
+    if (zar > 0 && Number.isFinite(zar)) {
+      exchangeRates.ZAR = zar;
+    }
+
+    if (gbp > 0 && Number.isFinite(gbp)) {
+      exchangeRates.GBP = gbp;
+    }
+
+    if (jpy > 0 && Number.isFinite(jpy)) {
+      exchangeRates.JPY = jpy;
+    }
+
   } catch (error) {
-    console.warn("Exchange rate unavailable:", error);
+    console.warn("Exchange rates unavailable:", error);
   }
+}
+
+function convertUSD(value, currency) {
+  const rate = exchangeRates[currency];
+
+  if (rate === null || !Number.isFinite(rate)) {
+    return null;
+  }
+
+  return Number(value) * rate;
 }
 
 function getTransactions(period) {
@@ -90,6 +137,46 @@ function getTransactions(period) {
   return (
     Number(data.buys || 0) +
     Number(data.sells || 0)
+  );
+}
+
+function displayPriceConversions(price) {
+  const zar = convertUSD(price, "ZAR");
+  const gbp = convertUSD(price, "GBP");
+  const jpy = convertUSD(price, "JPY");
+
+  setText(
+    elements.priceZAR,
+    zar === null
+      ? "ZAR: Conversion unavailable"
+      : "ZAR: " + formatTokenPrice(zar, "ZAR")
+  );
+
+  setText(
+    elements.priceGBP,
+    gbp === null
+      ? "GBP: Conversion unavailable"
+      : "GBP: " + formatTokenPrice(gbp, "GBP")
+  );
+
+  setText(
+    elements.priceJPY,
+    jpy === null
+      ? "JPY: Conversion unavailable"
+      : "JPY: " + formatTokenPrice(jpy, "JPY")
+  );
+}
+
+function displayFDVConversions(fdv) {
+  const zar = convertUSD(fdv, "ZAR");
+
+  setText(elements.fdv, formatCurrency(fdv, "USD"));
+
+  setText(
+    elements.fdvZAR,
+    zar === null
+      ? "ZAR: Conversion unavailable"
+      : "ZAR: " + formatCurrency(zar, "ZAR")
   );
 }
 
@@ -114,16 +201,12 @@ async function loadMarketData() {
       throw new Error("Invalid MOOBA price returned.");
     }
 
-    setText(elements.priceUSD, formatPrice(price));
+    setText(
+      elements.priceUSD,
+      formatTokenPrice(price, "USD")
+    );
 
-    if (usdToZar !== null) {
-      setText(
-        elements.priceZAR,
-        "R" + (price * usdToZar).toFixed(10) + " ZAR"
-      );
-    } else {
-      setText(elements.priceZAR, "ZAR conversion unavailable");
-    }
+    displayPriceConversions(price);
 
     setText(
       elements.change,
@@ -132,9 +215,15 @@ async function loadMarketData() {
       change.toFixed(2) + "%"
     );
 
-    setText(elements.fdv, formatUSD(fdv));
-    setText(elements.volume, formatUSD(volume));
-    setText(elements.liquidity, formatUSD(liquidity));
+    if (Number.isFinite(fdv)) {
+      displayFDVConversions(fdv);
+    } else {
+      setText(elements.fdv, "Unavailable");
+      setText(elements.fdvZAR, "ZAR: Unavailable");
+    }
+
+    setText(elements.volume, formatCurrency(volume, "USD"));
+    setText(elements.liquidity, formatCurrency(liquidity, "USD"));
 
     // Market cap requires verified circulating supply.
     setText(elements.marketCap, "Awaiting verified supply");
@@ -159,15 +248,15 @@ async function loadMarketData() {
       new Date().toLocaleString()
     );
 
-    setText(
-      elements.status,
-      "Market data connected · " + (pool.name || "QuickSwap")
-    );
-
-    if (liquidity < 500) {
+    if (Number.isFinite(liquidity) && liquidity < 500) {
       setText(
         elements.status,
         "Warning: Very low reported pool liquidity. Trading may cause significant price impact."
+      );
+    } else {
+      setText(
+        elements.status,
+        "Market data connected · " + (pool.name || "QuickSwap")
       );
     }
 
@@ -182,9 +271,10 @@ async function loadMarketData() {
 }
 
 async function updateMarket() {
-  await loadExchangeRate();
+  await loadExchangeRates();
   await loadMarketData();
 }
 
 updateMarket();
+
 setInterval(updateMarket, REFRESH_INTERVAL);
