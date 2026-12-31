@@ -6,18 +6,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#160d25">
   <meta name="google-site-verification" content="aPb8z3GeUNai_Cz8wDMu20HDDLNIDX90qPBLPWn6N2M">
+
   <title>MooBa INU | Polygon Token, Live Price & Project Dashboard</title>
-  <meta name="description" content="Explore MooBa INU, a community-driven Polygon token. View live market data, token supply, project milestones and roadmap.">
+  <meta name="description" content="Explore MooBa INU, a community-driven Polygon token. View live market data, verified token supply, price history and project progress.">
   <meta name="robots" content="index, follow">
+
   <meta property="og:type" content="website">
   <meta property="og:title" content="MooBa INU | Building Beyond the Meme">
-  <meta property="og:description" content="Explore MooBa INU, its live market dashboard, token supply and roadmap on Polygon.">
+  <meta property="og:description" content="Explore MooBa INU, its live market dashboard, token supply and project progress on Polygon.">
   <meta property="og:url" content="https://moobainu.github.io/MooBa-Dashboard/">
   <meta property="og:image" content="https://raw.githubusercontent.com/MooBaINU/MooBa-Dashboard/main/file_000000004ee49211a731b4ca1f6dbebb.png">
+
   <link rel="canonical" href="https://moobainu.github.io/MooBa-Dashboard/">
   <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/MooBaINU/MooBa-Dashboard/main/file_000000004ee49211a731b4ca1f6dbebb.png">
   <link rel="stylesheet" href="dashboard.css">
+
+  <script src="https://unpkg.com/lightweight-charts@5.0.8/dist/lightweight-charts.standalone.production.js"></script>
 </head>
+
 <body>
   <header class="site-header">
     <div class="brand">
@@ -27,6 +33,7 @@
         <p>Building Beyond the Meme</p>
       </div>
     </div>
+
     <div class="network">
       <span class="status-dot"></span>
       Polygon Network
@@ -49,10 +56,13 @@
       <p class="card-label">MOOBA / USDC · QUICKSWAP</p>
       <h2 id="market-heading">Live Market Dashboard</h2>
       <p class="card-label">MOOBA PRICE · USD STANDARD</p>
+
       <div id="price-usd" class="main-price">Loading...</div>
+
       <div class="currency-list">
         <div id="price-zar" class="secondary-price">ZAR: Loading...</div>
       </div>
+
       <div id="price-change" class="price-change">
         24-hour change: Loading...
       </div>
@@ -80,43 +90,62 @@
       </article>
 
       <article class="metric-card">
-        <p class="card-label">Pool Liquidity</p>
+        <p class="card-label">QuickSwap Pool Liquidity</p>
         <h3 id="liquidity">Loading...</h3>
-        <small>USD value reported by provider</small>
+        <small>Live MOOBA / USDC pool value · USD</small>
       </article>
     </section>
 
-    <section class="chart-panel">
+    <section class="chart-panel" aria-labelledby="chart-heading">
       <div class="section-heading">
         <div>
-          <h2>Price History</h2>
-          <p>MOOBA / USDC</p>
+          <h2 id="chart-heading">Price History</h2>
+          <p>MOOBA / USDC · QuickSwap</p>
         </div>
-        <span id="chart-status">Awaiting data</span>
+        <span id="chart-status">Connecting...</span>
       </div>
-      <div id="price-chart" class="chart-placeholder">
-        Price chart will appear here.
+
+      <div class="chart-controls" aria-label="Chart timeframe">
+        <button class="chart-timeframe active" data-range="24H" type="button">24H</button>
+        <button class="chart-timeframe" data-range="7D" type="button">7D</button>
+        <button class="chart-timeframe" data-range="30D" type="button">30D</button>
+        <button class="chart-timeframe" data-range="90D" type="button">90D</button>
+        <button class="chart-timeframe" data-range="1Y" type="button">1Y</button>
       </div>
+
+      <div id="price-chart" class="chart-placeholder" role="img" aria-label="MOOBA USDC historical candlestick price chart">
+        Price history will load when historical data is available.
+      </div>
+
+      <p class="chart-note">
+        Historical market data is provided by GeckoTerminal.
+        Chart availability depends on the provider's available pool history.
+      </p>
     </section>
 
     <section class="market-details">
       <h2>Market Activity</h2>
+
       <div class="detail-row">
         <span>5-minute transactions</span>
         <strong id="tx-m5">--</strong>
       </div>
+
       <div class="detail-row">
         <span>1-hour transactions</span>
         <strong id="tx-h1">--</strong>
       </div>
+
       <div class="detail-row">
         <span>24-hour transactions</span>
         <strong id="tx-h24">--</strong>
       </div>
+
       <div class="detail-row">
         <span>Last market update</span>
         <strong id="market-updated">Waiting...</strong>
       </div>
+
       <div id="market-status" class="status-message">
         Connecting to market data...
       </div>
@@ -127,24 +156,29 @@
       <p>
         On-chain supply information is provided separately from market data.
       </p>
+
       <div class="market-grid">
         <article class="metric-card">
           <p class="card-label">Total Supply</p>
           <h3 id="total-supply">Awaiting API</h3>
         </article>
+
         <article class="metric-card">
           <p class="card-label">Circulating Supply</p>
           <h3 id="circulating-supply">Awaiting API</h3>
         </article>
+
         <article class="metric-card">
           <p class="card-label">Burned Supply</p>
           <h3 id="burned-supply">Awaiting API</h3>
         </article>
+
         <article class="metric-card">
           <p class="card-label">PinkLock Reserve</p>
           <h3 id="pinklock-supply">Awaiting API</h3>
         </article>
       </div>
+
       <p id="supply-status" class="status-message">
         Supply data connection pending.
       </p>
@@ -158,27 +192,34 @@
         its meme-token origins. The project shares its market and supply
         information through this public dashboard.
       </p>
+
       <h3>Network and Token Details</h3>
+
       <div class="detail-row">
         <span>Blockchain</span>
         <strong>Polygon PoS</strong>
       </div>
+
       <div class="detail-row">
         <span>Token</span>
         <strong>MooBa INU</strong>
       </div>
+
       <div class="detail-row">
         <span>Trading venue</span>
         <strong>QuickSwap</strong>
       </div>
+
       <div class="detail-row">
         <span>Trading pair</span>
         <strong>MOOBA / USDC</strong>
       </div>
+
       <h3>Official Smart Contract</h3>
       <p class="contract-address">
         0x60080C2DD21eDb3A8363C17a1C694F55eCf98Aa7
       </p>
+
       <a href="https://polygonscan.com/token/0x60080C2DD21eDb3A8363C17a1C694F55eCf98Aa7" target="_blank" rel="noopener noreferrer">
         View verified token contract on PolygonScan
       </a>
@@ -186,17 +227,20 @@
 
     <section class="project-info">
       <h2>Project Progress</h2>
-      <p>Selected completed milestones and current project activities.</p>
+      <p>Verified completed milestones and current project activities.</p>
+
       <div class="milestone">
         <span class="milestone-status">Completed</span>
         <strong>Public dashboard</strong>
         <p>Live project dashboard established for market and supply information.</p>
       </div>
+
       <div class="milestone">
         <span class="milestone-status">Completed</span>
         <strong>GitHub documentation</strong>
         <p>Project documentation repository established.</p>
       </div>
+
       <div class="milestone">
         <span class="milestone-status">Submitted · Pending review</span>
         <strong>Coinranking submission</strong>
@@ -205,35 +249,9 @@
     </section>
 
     <section class="project-info">
-      <h2>Development Roadmap</h2>
-      <p>
-        The following are planned development objectives, not claims that
-        these integrations are currently live.
-      </p>
-      <div class="milestone">
-        <span class="milestone-status planned">Planned</span>
-        <strong>Contributor programme</strong>
-        <p>Continue building community participation and project contributions.</p>
-      </div>
-      <div class="milestone">
-        <span class="milestone-status planned">Planned · 2027</span>
-        <strong>BNB Chain bridge research and development</strong>
-        <p>Explore a cross-chain expansion to BNB Chain.</p>
-      </div>
-      <div class="milestone">
-        <span class="milestone-status planned">Planned · Q3 2028</span>
-        <strong>Ethereum bridge research and development</strong>
-        <p>Explore a future cross-chain expansion to Ethereum.</p>
-      </div>
-      <p class="roadmap-note">
-        Roadmap targets may change as development, resources and security
-        assessments progress. No bridge is represented as live here.
-      </p>
-    </section>
-
-    <section class="project-info">
       <h2>Official MooBa INU Community</h2>
       <p>Follow MooBa INU through its official channels.</p>
+
       <ul class="social-links">
         <li>
           <a href="https://t.me/MooBaToken" target="_blank" rel="noopener noreferrer">
@@ -251,19 +269,28 @@
     <section class="project-info">
       <p class="disclaimer">
         Market information is supplied by third-party data providers.
-        Prices, liquidity and trading activity may change. Roadmap items
-        are subject to change. This dashboard is informational and does
-        not constitute financial advice.
+        Prices, liquidity and trading activity may change. Project progress
+        is updated as milestones are achieved. This dashboard is informational
+        and does not constitute financial advice.
       </p>
     </section>
   </main>
 
   <footer>
-    <p>MooBa INU · Polygon PoS · Community-driven ecosystem</p>
+    <p>2027 · Building the Next Phase</p>
+    <p>Transparency · Development · Ecosystem Growth</p>
+    <p>
+      MooBa INU · Polygon PoS ·
+      <a href="https://polygonscan.com/token/0x60080C2DD21eDb3A8363C17a1C694F55eCf98Aa7" target="_blank" rel="noopener noreferrer">Contract</a> ·
+      <a href="https://github.com/MooBaINU" target="_blank" rel="noopener noreferrer">GitHub</a> ·
+      <a href="https://t.me/MooBaToken" target="_blank" rel="noopener noreferrer">Community</a>
+    </p>
     <p>Building Beyond the Meme.</p>
+    <p>© 2027 MooBa INU. All rights reserved.</p>
   </footer>
 
   <script src="market.js" defer></script>
   <script src="supply.js" defer></script>
+  <script src="chart.js" defer></script>
 </body>
 </html>
