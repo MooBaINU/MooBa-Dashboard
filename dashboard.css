@@ -6,6 +6,8 @@
   --purple: #a66bea;
   --purple-light: #c49af5;
   --pink: #e879c5;
+  --gold: #e8c878;
+  --gold-light: #f5dfa0;
   --text: #ffffff;
   --muted: #aa9bb9;
   --border: #352444;
@@ -130,6 +132,74 @@ a {
   margin: 8px 0;
   font-size: clamp(27px, 5vw, 40px);
   line-height: 1.2;
+}
+
+/* MooBa community welcome banner */
+
+.community-banner {
+  position: relative;
+  overflow: hidden;
+  margin-top: 30px;
+  padding: 38px 24px;
+  text-align: center;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse at top, rgba(166, 107, 234, 0.22), transparent 65%),
+    linear-gradient(135deg, #160d25, #392052, #1b1029);
+  border: 1px solid rgba(232, 200, 120, 0.4);
+  box-shadow: 0 14px 35px rgba(0, 0, 0, 0.25);
+}
+
+.community-banner::before,
+.community-banner::after {
+  content: "";
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  border: 1px solid rgba(232, 200, 120, 0.12);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.community-banner::before {
+  top: -75px;
+  left: -55px;
+}
+
+.community-banner::after {
+  right: -55px;
+  bottom: -75px;
+}
+
+.community-banner h2 {
+  position: relative;
+  margin: 0 0 10px;
+  color: var(--gold);
+  font-size: clamp(30px, 6vw, 46px);
+  letter-spacing: 3px;
+  line-height: 1.2;
+}
+
+.community-banner h3 {
+  position: relative;
+  margin: 12px 0;
+  color: #ffffff;
+  font-size: clamp(16px, 3vw, 21px);
+}
+
+.community-banner p {
+  position: relative;
+  max-width: 620px;
+  margin: 12px auto 22px;
+  color: #e5d9f0;
+  line-height: 1.8;
+}
+
+.community-banner strong {
+  position: relative;
+  color: var(--gold-light);
+  letter-spacing: 2px;
+  font-size: 12px;
 }
 
 /* Live market panel */
@@ -406,6 +476,14 @@ a {
   overflow-wrap: anywhere;
 }
 
+/* Links inside contract and project sections */
+
+.detail-row a {
+  max-width: 65%;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
 .status-message {
   margin-top: 17px;
   padding: 13px;
@@ -451,30 +529,116 @@ a {
   text-decoration: underline;
 }
 
-.milestone {
-  padding: 15px 0;
-  border-bottom: 1px solid var(--border);
+/* Community participation cards */
+
+.project-info .market-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin: 24px 0;
+}
+
+.project-info .metric-card {
+  padding: 22px 16px;
+  background: linear-gradient(145deg, #281638, #171020);
+  border-color: rgba(166, 107, 234, 0.3);
+}
+
+.project-info .metric-card:hover {
+  border-color: var(--gold);
+}
+
+.project-info .metric-card h3 {
+  margin: 0 0 10px;
+  color: var(--gold);
+  font-size: 17px;
+}
+
+.project-info .metric-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* Community call to action */
+
+.project-info > a[href*="linktr.ee"] {
+  display: table;
+  margin: 22px auto 5px;
+  padding: 12px 24px;
+  background: linear-gradient(135deg, #59377b, #38204f);
+  border: 1px solid var(--gold);
+  border-radius: 9px;
+  color: var(--gold-light);
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 0.4px;
   text-align: center;
+  transition: all 0.2s ease;
+}
+
+.project-info > a[href*="linktr.ee"]:hover {
+  background: linear-gradient(135deg, #76509b, #493060);
+  color: #ffffff;
+  text-decoration: none;
+  transform: translateY(-2px);
+}
+
+/* Project milestones */
+
+.milestone {
+  padding: 17px 12px;
+  margin-bottom: 12px;
+  background: rgba(12, 7, 19, 0.3);
+  border: 1px solid rgba(53, 36, 68, 0.8);
+  border-radius: 11px;
+  text-align: center;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.milestone:hover {
+  border-color: rgba(166, 107, 234, 0.5);
+  background: rgba(36, 22, 48, 0.65);
+}
+
+.milestone:last-child {
+  margin-bottom: 0;
 }
 
 .milestone strong {
   display: block;
-  margin-top: 5px;
+  margin-top: 6px;
+  color: #ffffff;
+  font-size: 15px;
 }
 
 .milestone p {
-  margin: 5px 0 0;
+  max-width: 650px;
+  margin: 6px auto 0;
   color: var(--muted);
   font-size: 13px;
+  line-height: 1.7;
+}
+
+.milestone small {
+  display: block;
+  margin-top: 10px;
+  color: var(--purple-light);
+  font-size: 11px;
+  letter-spacing: 0.5px;
 }
 
 .milestone-status {
   display: inline-block;
+  padding: 4px 10px;
   color: var(--green);
-  font-size: 11px;
+  background: rgba(72, 213, 151, 0.08);
+  border: 1px solid rgba(72, 213, 151, 0.22);
+  border-radius: 20px;
+  font-size: 10px;
   font-weight: bold;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.7px;
 }
 
 .milestone-status.planned {
@@ -486,20 +650,29 @@ a {
   font-size: 12px !important;
 }
 
+/* Official community links */
+
 .social-links {
   width: fit-content;
+  max-width: 100%;
   margin: 0 auto;
   padding-left: 20px;
 }
 
 .social-links li {
-  margin: 10px 0;
+  margin: 12px 0;
   color: var(--muted);
 }
 
 .social-links a {
   color: var(--pink);
 }
+
+.social-links a:hover {
+  color: var(--gold-light);
+}
+
+/* Disclaimer */
 
 .disclaimer {
   margin-top: 25px;
@@ -518,6 +691,10 @@ footer {
   color: var(--muted);
   text-align: center;
   font-size: 12px;
+}
+
+footer p {
+  overflow-wrap: anywhere;
 }
 
 footer a {
@@ -544,6 +721,18 @@ footer a:hover {
 
   .price-panel {
     padding: 38px;
+  }
+
+  .community-banner {
+    padding: 48px 35px;
+  }
+}
+
+/* Tablet and mobile screens */
+
+@media (max-width: 749px) {
+  .project-info .market-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -572,6 +761,14 @@ footer a:hover {
 
   #price-chart {
     min-height: 360px;
+  }
+
+  .community-banner {
+    padding: 30px 17px;
+  }
+
+  .community-banner h2 {
+    letter-spacing: 2px;
   }
 }
 
@@ -626,6 +823,19 @@ footer a:hover {
 
   #price-chart {
     min-height: 340px;
+  }
+
+  .project-info .market-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-row {
+    flex-wrap: wrap;
+  }
+
+  .detail-row a {
+    max-width: 100%;
+    text-align: left;
   }
 }
 
