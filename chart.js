@@ -16,7 +16,6 @@
 
   if (!window.LightweightCharts) {
     statusElement.textContent = "Chart library unavailable";
-    chartElement.textContent = "Unable to load the chart library.";
     return;
   }
 
@@ -62,6 +61,11 @@
 
   function setStatus(message) {
     statusElement.textContent = message;
+  }
+
+  function clearChart() {
+    if (candleSeries) candleSeries.setData([]);
+    if (volumeSeries) volumeSeries.setData([]);
   }
 
   function createChartInstance() {
@@ -129,7 +133,6 @@
     });
 
     volumeSeries.moveToPane(1);
-
     chart.panes()[1].setHeight(90);
 
     resizeObserver = new ResizeObserver(entries => {
@@ -138,9 +141,7 @@
       const width = entries[0].contentRect.width;
 
       if (width > 0) {
-        chart.applyOptions({
-          width
-        });
+        chart.applyOptions({ width });
       }
     });
 
@@ -177,7 +178,11 @@
         low <= 0 ||
         close <= 0 ||
         volume < 0 ||
-        high < low
+        high < low ||
+        high < open ||
+        high < close ||
+        low > open ||
+        low > close
       ) {
         continue;
       }
@@ -265,7 +270,6 @@
     }
 
     const result = await response.json();
-
     const rows = result?.data?.attributes?.ohlcv_list;
 
     if (!Array.isArray(rows)) {
@@ -288,7 +292,10 @@
     });
 
     if (range === "1Y") {
-      setStatus("1Y unavailable · Public API history limited to 6 months");
+      clearChart();
+      setStatus(
+        "1Y unavailable · Public API historical data is limited to 6 months."
+      );
       return;
     }
 
@@ -318,14 +325,11 @@
 
       console.error("MOOBA chart error:", error);
 
-      setStatus("Historical data unavailable");
+      clearChart();
 
-      if (candleSeries) candleSeries.setData([]);
-      if (volumeSeries) volumeSeries.setData([]);
-
-      chartElement.textContent =
-        "Historical price data is currently unavailable. " +
-        "No simulated prices are displayed.";
+      setStatus(
+        "Historical price data unavailable. No simulated prices are displayed."
+      );
     }
   }
 
@@ -351,5 +355,4 @@
       chart.remove();
     }
   });
-
 })();
