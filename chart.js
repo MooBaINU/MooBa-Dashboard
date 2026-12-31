@@ -117,6 +117,13 @@
       borderDownColor: "#e879c5",
       wickUpColor: "#48d597",
       wickDownColor: "#e879c5",
+
+      priceFormat: {
+        type: "price",
+        precision: 10,
+        minMove: 0.0000000001
+      },
+
       priceLineVisible: true,
       lastValueVisible: true
     });
