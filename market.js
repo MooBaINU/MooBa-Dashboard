@@ -30,6 +30,9 @@
     priceZAR: document.getElementById("price-zar"),
     change: document.getElementById("price-change"),
 
+    buyCount: document.getElementById("buy-count"),
+    sellCount: document.getElementById("sell-count"),
+
     fdvOriginal: document.getElementById("fdv-original"),
     fdvOriginalZAR: document.getElementById("fdv-original-zar"),
 
@@ -138,6 +141,16 @@
     }
 
     return (buys + sells).toLocaleString("en-US");
+  }
+
+  function formatTradeCount(value) {
+    const number = Number(value);
+
+    if (!Number.isFinite(number) || number < 0) {
+      return "--";
+    }
+
+    return number.toLocaleString("en-US");
   }
 
   async function fetchJSON(url) {
@@ -274,6 +287,18 @@
         throw new Error("Invalid pool liquidity returned.");
       }
 
+      const transactions24h = pool.transactions?.h24;
+
+      setText(
+        elements.buyCount,
+        formatTradeCount(transactions24h?.buys)
+      );
+
+      setText(
+        elements.sellCount,
+        formatTradeCount(transactions24h?.sells)
+      );
+
       setText(elements.priceUSD, formatTokenPrice(price, "USD"));
 
       const priceZAR = convertUSDToZAR(price);
@@ -326,7 +351,7 @@
 
       setText(
         elements.txH24,
-        formatTransactions(pool.transactions?.h24)
+        formatTransactions(transactions24h)
       );
 
       setText(elements.updated, new Date().toLocaleString());
