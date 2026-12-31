@@ -256,16 +256,25 @@ a {
   overflow-wrap: anywhere;
 }
 
+/* Horizontal timeframe controls */
 .chart-timeframe {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
   gap: 8px;
+  width: 100%;
   margin: 18px 0 12px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
 }
 
-.chart-timeframe button,
-.chart-timeframe .chart-range,
-.chart-timeframe a {
+.chart-timeframe button {
+  flex: 0 0 auto;
+  white-space: nowrap;
   padding: 8px 14px;
   background: var(--surface-light);
   border: 1px solid var(--border);
@@ -276,14 +285,12 @@ a {
   transition: all 0.2s ease;
 }
 
-.chart-timeframe button:hover,
-.chart-timeframe .chart-range:hover {
+.chart-timeframe button:hover {
   color: var(--text);
   border-color: var(--purple);
 }
 
-.chart-timeframe button.active,
-.chart-timeframe .active {
+.chart-timeframe button.active {
   background: #59377b;
   border-color: var(--purple);
   color: #ffffff;
