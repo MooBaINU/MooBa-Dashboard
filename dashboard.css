@@ -176,6 +176,43 @@ a {
   font-size: 13px;
 }
 
+/* 24-hour buy and sell statistics */
+
+.price-activity {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.activity-item {
+  min-width: 0;
+  padding: 14px 16px;
+  background: rgba(12, 7, 19, 0.55);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.activity-item .card-label {
+  margin-bottom: 5px;
+  font-size: 11px;
+}
+
+.activity-item strong {
+  display: block;
+  font-size: 25px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.activity-item:first-child strong {
+  color: var(--green);
+}
+
+.activity-item:last-child strong {
+  color: var(--red);
+}
+
 .market-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -254,7 +291,7 @@ a {
   overflow-wrap: anywhere;
 }
 
-/* Correct horizontal timeframe controls */
+/* Chart timeframe controls */
 
 .chart-controls {
   display: flex;
@@ -465,6 +502,10 @@ footer a:hover {
   .price-panel {
     padding: 38px;
   }
+
+  .price-activity {
+    max-width: 460px;
+  }
 }
 
 @media (max-width: 600px) {
@@ -522,6 +563,14 @@ footer a:hover {
 
   .metric-card {
     padding: 15px;
+  }
+
+  .activity-item {
+    padding: 12px;
+  }
+
+  .activity-item strong {
+    font-size: 22px;
   }
 
   .chart-controls {
