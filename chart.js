@@ -33,6 +33,12 @@
   let requestNumber = 0;
 
   const ranges = {
+    "1H": {
+      timeframe: "minute",
+      aggregate: 5,
+      limit: 12,
+      label: "1-hour history"
+    },
     "24H": {
       timeframe: "minute",
       aggregate: 15,
@@ -51,11 +57,11 @@
       limit: 720,
       label: "30-day history"
     },
-    "90D": {
-      timeframe: "hour",
-      aggregate: 4,
-      limit: 540,
-      label: "90-day history"
+    "60D": {
+      timeframe: "day",
+      aggregate: 1,
+      limit: 60,
+      label: "60-day history"
     }
   };
 
@@ -298,14 +304,7 @@
       button.setAttribute("aria-pressed", String(selected));
     });
 
-    if (range === "1Y") {
-      clearChart();
-      setStatus(
-        "1Y unavailable · Public API historical data is limited to 6 months."
-      );
-      return;
-    }
-
+    clearChart();
     setStatus("Loading " + range + " historical data...");
 
     try {
