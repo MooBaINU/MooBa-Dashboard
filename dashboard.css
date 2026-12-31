@@ -23,8 +23,7 @@ html {
 
 body {
   margin: 0;
-  background:
-    radial-gradient(ellipse at top, #21112f 0%, var(--background) 48%);
+  background: radial-gradient(ellipse at top, #21112f 0%, var(--background) 48%);
   color: var(--text);
   font-family: Arial, Helvetica, sans-serif;
   line-height: 1.6;
@@ -131,8 +130,7 @@ a {
 .price-panel {
   padding: 30px;
   margin-bottom: 20px;
-  background:
-    linear-gradient(135deg, #351b50 0%, #21112f 55%, #171020 100%);
+  background: linear-gradient(135deg, #351b50 0%, #21112f 55%, #171020 100%);
   border: 1px solid #59377b;
   border-radius: 20px;
   box-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
@@ -256,8 +254,9 @@ a {
   overflow-wrap: anywhere;
 }
 
-/* Horizontal timeframe controls */
-.chart-timeframe {
+/* Correct horizontal timeframe controls */
+
+.chart-controls {
   display: flex;
   flex-direction: row;
   flex-wrap: nowrap;
@@ -270,12 +269,17 @@ a {
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
 }
 
-.chart-timeframe button {
+.chart-controls .chart-timeframe {
+  display: inline-flex;
   flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
   white-space: nowrap;
   padding: 8px 14px;
+  margin: 0;
   background: var(--surface-light);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -285,12 +289,12 @@ a {
   transition: all 0.2s ease;
 }
 
-.chart-timeframe button:hover {
+.chart-controls .chart-timeframe:hover {
   color: var(--text);
   border-color: var(--purple);
 }
 
-.chart-timeframe button.active {
+.chart-controls .chart-timeframe.active {
   background: #59377b;
   border-color: var(--purple);
   color: #ffffff;
@@ -520,11 +524,11 @@ footer a:hover {
     padding: 15px;
   }
 
-  .chart-timeframe {
+  .chart-controls {
     gap: 6px;
   }
 
-  .chart-timeframe button {
+  .chart-controls .chart-timeframe {
     padding: 7px 10px;
   }
 
