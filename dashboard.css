@@ -1,26 +1,37 @@
 
 :root {
-  --background: #10091b;
-  --surface: #1c112b;
-  --surface-light: #28183b;
-  --purple: #9b55e8;
+  --background: #0c0713;
+  --surface: #171020;
+  --surface-light: #241630;
+  --purple: #a66bea;
+  --purple-light: #c49af5;
   --pink: #e879c5;
   --text: #ffffff;
   --muted: #aa9bb9;
-  --border: #39254d;
+  --border: #352444;
   --green: #48d597;
+  --red: #e879a8;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   margin: 0;
-  background: var(--background);
+  background:
+    radial-gradient(ellipse at top, #21112f 0%, var(--background) 48%);
   color: var(--text);
   font-family: Arial, Helvetica, sans-serif;
-  line-height: 1.5;
+  line-height: 1.6;
+}
+
+a {
+  transition: color 0.2s ease;
 }
 
 .site-header {
@@ -28,8 +39,8 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 20px 6%;
-  background: #170d24;
+  padding: 18px 6%;
+  background: rgba(18, 10, 27, 0.96);
   border-bottom: 1px solid var(--border);
 }
 
@@ -64,6 +75,7 @@ body {
 .brand h1 {
   margin: 0;
   font-size: 21px;
+  letter-spacing: 0.3px;
 }
 
 .brand p {
@@ -85,15 +97,16 @@ body {
   margin-right: 5px;
   border-radius: 50%;
   background: var(--green);
+  box-shadow: 0 0 9px rgba(72, 213, 151, 0.45);
 }
 
 .dashboard {
-  width: min(1100px, 92%);
-  margin: 35px auto;
+  width: min(1120px, 92%);
+  margin: 38px auto;
 }
 
 .intro {
-  margin-bottom: 25px;
+  margin-bottom: 28px;
 }
 
 .eyebrow {
@@ -101,23 +114,28 @@ body {
   font-size: 11px;
   font-weight: bold;
   letter-spacing: 2px;
+  text-transform: uppercase;
 }
 
 .intro h2 {
   margin: 8px 0;
-  font-size: clamp(27px, 5vw, 38px);
+  font-size: clamp(27px, 5vw, 40px);
+  line-height: 1.2;
 }
 
 .intro p {
+  max-width: 720px;
   color: var(--muted);
 }
 
 .price-panel {
-  padding: 28px;
+  padding: 30px;
   margin-bottom: 20px;
-  background: linear-gradient(135deg, #32164e, #1b102a);
+  background:
+    linear-gradient(135deg, #351b50 0%, #21112f 55%, #171020 100%);
   border: 1px solid #59377b;
-  border-radius: 18px;
+  border-radius: 20px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.22);
 }
 
 .price-panel h2 {
@@ -135,8 +153,9 @@ body {
 }
 
 .main-price {
-  font-size: clamp(30px, 7vw, 46px);
+  font-size: clamp(30px, 7vw, 48px);
   font-weight: bold;
+  line-height: 1.2;
   overflow-wrap: anywhere;
 }
 
@@ -168,10 +187,16 @@ body {
 
 .metric-card {
   min-width: 0;
-  padding: 20px;
-  background: var(--surface);
+  padding: 21px;
+  background: linear-gradient(145deg, #1d1428, #15101d);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: 15px;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.metric-card:hover {
+  border-color: #76509b;
+  transform: translateY(-2px);
 }
 
 .metric-card h3 {
@@ -196,18 +221,19 @@ body {
 .market-details,
 .supply-section,
 .project-info {
-  padding: 23px;
+  padding: 25px;
   margin-top: 20px;
-  background: var(--surface);
+  background: linear-gradient(145deg, #1b1325, #140e1c);
   border: 1px solid var(--border);
-  border-radius: 15px;
+  border-radius: 17px;
 }
 
 .section-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .section-heading h2,
@@ -224,8 +250,57 @@ body {
 }
 
 #chart-status {
+  margin-top: 10px;
   color: var(--muted);
   font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.chart-timeframe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 12px;
+}
+
+.chart-timeframe button,
+.chart-timeframe .chart-range,
+.chart-timeframe a {
+  padding: 8px 14px;
+  background: var(--surface-light);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.chart-timeframe button:hover,
+.chart-timeframe .chart-range:hover {
+  color: var(--text);
+  border-color: var(--purple);
+}
+
+.chart-timeframe button.active,
+.chart-timeframe .active {
+  background: #59377b;
+  border-color: var(--purple);
+  color: #ffffff;
+}
+
+#price-chart {
+  width: 100%;
+  min-height: 420px;
+  margin-top: 15px;
+  overflow: hidden;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+#price-chart a {
+  color: var(--purple-light);
 }
 
 .chart-placeholder {
@@ -235,6 +310,7 @@ body {
   margin-top: 18px;
   padding: 20px;
   background: var(--background);
+  border: 1px solid var(--border);
   border-radius: 10px;
   color: var(--muted);
   text-align: center;
@@ -260,8 +336,9 @@ body {
 
 .status-message {
   margin-top: 17px;
-  padding: 12px;
+  padding: 13px;
   background: var(--surface-light);
+  border: 1px solid var(--border);
   border-radius: 9px;
   color: var(--pink);
   font-size: 12px;
@@ -292,6 +369,7 @@ body {
 }
 
 .project-info a:hover {
+  color: var(--purple-light);
   text-decoration: underline;
 }
 
@@ -350,11 +428,22 @@ body {
 }
 
 footer {
-  padding: 25px 15px;
+  padding: 28px 15px;
   border-top: 1px solid var(--border);
+  background: rgba(18, 10, 27, 0.8);
   color: var(--muted);
   text-align: center;
   font-size: 12px;
+}
+
+footer a {
+  color: var(--pink);
+  text-decoration: none;
+}
+
+footer a:hover {
+  color: var(--purple-light);
+  text-decoration: underline;
 }
 
 @media (min-width: 750px) {
@@ -367,19 +456,41 @@ footer {
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 600px) {
   .site-header {
     padding: 15px 4%;
   }
 
+  .dashboard {
+    width: 94%;
+    margin: 25px auto;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+  }
+
+  .chart-panel,
+  .market-details,
+  .supply-section,
+  .project-info {
+    padding: 18px;
+  }
+
+  #price-chart {
+    min-height: 360px;
+  }
+}
+
+@media (max-width: 420px) {
   .brand-icon {
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
-    min-height: 48px;
-    max-width: 48px;
-    max-height: 48px;
-    flex-basis: 48px;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+    max-width: 42px;
+    max-height: 42px;
+    flex-basis: 42px;
   }
 
   .brand {
@@ -398,19 +509,19 @@ footer {
     font-size: 10px;
   }
 
-  .dashboard {
-    width: 94%;
-    margin: 24px auto;
-  }
-
   .metric-card {
     padding: 15px;
   }
 
-  .chart-panel,
-  .market-details,
-  .supply-section,
-  .project-info {
-    padding: 17px;
+  .chart-timeframe {
+    gap: 6px;
+  }
+
+  .chart-timeframe button {
+    padding: 7px 10px;
+  }
+
+  #price-chart {
+    min-height: 340px;
   }
 }
